@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seleccione la Respuesta Correcta</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .quiz-box {
+      background: #f9f9f9;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      padding: 40px 30px;
+      max-width: 600px;
+      width: 100%;
+      animation: fadeIn 0.8s ease;
+      text-align: center;
+      position: relative;
+    }
+
+    .instruction {
+      font-size: 18px;
+      font-weight: 600;
+      color: #FFCC29;
+      margin-bottom: 20px;
+    }
+
+    p {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: #FFCC29;
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: #E6B800;
+    }
+
+    .feedback {
+      margin-top: 15px;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      display: none;
+      animation: slideUp 0.5s ease;
+      text-align: center;
+    }
+
+    .correct {
+      background: #d4edda;
+      color: #155724;
+      border-left: 6px solid #28a745;
+    }
+
+    .incorrect {
+      background: #f8d7da;
+      color: #721c24;
+      border-left: 6px solid #dc3545;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #FFCC29;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .arrow svg {
+      width: 24px;
+      height: 24px;
+      fill: white;
+      transition: transform 0.3s;
+    }
+
+    .arrow:hover {
+      background: #E6B800;
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+    }
+
+    .arrow:hover svg {
+      transform: scale(1.2);
+    }
+
+    .arrow-left {
+      left: -70px;
+      display: none;
+    }
+
+    .arrow-right {
+      right: -70px;
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 700px) {
+      .arrow-left, .arrow-right {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-box" id="quizBox">
+
+    <div class="arrow arrow-left" id="prevArrow" onclick="prevQuestion()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+      </svg>
+    </div>
+
+    <div class="arrow arrow-right" id="nextArrow" onclick="nextQuestion()">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z"/>
+      </svg>
+    </div>
+
+    <div class="instruction">Seleccione la respuesta correcta</div>
+
+    <p id="question-text"></p>
+
+    <div class="options" id="optionsContainer"></div>
+
+    <div id="feedback" class="feedback"></div>
+
+  </div>
+
+  <script>
+    const questions = [
+  {
+    text: "2. ¿Cuál es una característica principal de las narrativas transmedia según el documento?",
+    options: [
+      "a) Adaptar la misma historia en diferentes medios.",
+      "b) Expandir un universo narrativo a través de diversos lenguajes y plataformas.",
+      "c) Utilizar únicamente medios audiovisuales para contar historias.",
+      "d) Crear contenido exclusivamente para redes sociales."
+    ],
+    correctIndex: 1,
+    feedbackCorrect: "✅ Correcto. Las narrativas transmedia buscan expandir un universo narrativo, permitiendo que cada plataforma aporte una pieza original y complementaria al relato principal.",
+    feedbackIncorrect: "❌ Incorrecto. La respuesta correcta es: b) Expandir un universo narrativo a través de diversos lenguajes y plataformas. Las narrativas transmedia no se limitan a adaptar historias a diferentes medios; su objetivo es expandir un universo narrativo, permitiendo que cada plataforma aporte una pieza original y complementaria al relato principal."
+  }
+];
+
+    let currentQuestion = 0;
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById("question-text").textContent = q.text;
+
+      const container = document.getElementById("optionsContainer");
+      container.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(index);
+        container.appendChild(btn);
+      });
+
+      document.getElementById("feedback").style.display = "none";
+      document.getElementById("prevArrow").style.display = "none";
+      document.getElementById("nextArrow").style.display = "none";
+    }
+
+    function checkAnswer(selectedIndex) {
+      const q = questions[currentQuestion];
+      const feedback = document.getElementById("feedback");
+      feedback.style.display = "block";
+
+      if (selectedIndex === q.correctIndex) {
+        feedback.className = "feedback correct";
+        feedback.innerHTML = q.feedbackCorrect;
+      } else {
+        feedback.className = "feedback incorrect";
+        feedback.innerHTML = q.feedbackIncorrect;
+      }
+    }
+
+    function nextQuestion() {}
+    function prevQuestion() {}
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
